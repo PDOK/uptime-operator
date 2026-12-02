@@ -71,9 +71,9 @@ var ingressRouteWithUptimeCheck = &traefikio.IngressRoute{
 		Namespace: testNamespace,
 		Annotations: map[string]string{
 			// with uptime check annotations
-			m.AnnotationID:   "y45735y375",
-			m.AnnotationURL:  "https://test.example",
-			m.AnnotationName: "Test uptime check",
+			m.AnnotationID:   "y45735y375",           //nolint:goconst
+			m.AnnotationURL:  "https://test.example", //nolint:goconst
+			m.AnnotationName: "Test uptime check",    //nolint:goconst
 		},
 	},
 	Spec: traefikio.IngressRouteSpec{
@@ -130,7 +130,7 @@ var _ = Describe("IngressRoute Controller", func() {
 				ID:       "y45735y375",
 				URL:      "https://test.example",
 				Name:     "Test uptime check",
-				Tags:     []string{"managed-by-uptime-operator"},
+				Tags:     []string{"managed-by-uptime-operator"}, //nolint:goconst
 				Interval: 1,
 			}))
 

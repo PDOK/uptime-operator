@@ -13,6 +13,8 @@ import (
 
 // Test against production better stack API. Please supply BETTERSTACK_API_TOKEN.
 // This test creates one check, updates it and then deletes the check.
+//
+//nolint:goconst
 func TestAgainstREALBetterStackAPI(t *testing.T) {
 	tests := []struct {
 		name        string
@@ -77,6 +79,8 @@ func TestAgainstREALBetterStackAPI(t *testing.T) {
 
 // Test against production better stack API. Please supply BETTERSTACK_API_TOKEN.
 // This test creates one check, updates it and then deletes the check.
+//
+//nolint:goconst
 func TestAgainstREALBetterStackAPI_WithPagination(t *testing.T) {
 	tests := []struct {
 		name        string

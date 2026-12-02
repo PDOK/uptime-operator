@@ -25,7 +25,7 @@ func (h Client) execRequest(req *http.Request, expectedStatus int) (*http.Respon
 	req.Header.Set(p.HeaderContentType, p.MediaTypeJSON)
 	req.Header.Add(p.HeaderUserAgent, model.OperatorName)
 
-	resp, err := h.httpClient.Do(req)
+	resp, err := h.httpClient.Do(req) //nolint:gosec // G704
 	if err != nil {
 		return nil, err
 	}

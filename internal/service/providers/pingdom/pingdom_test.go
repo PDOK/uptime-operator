@@ -14,6 +14,8 @@ import (
 
 // Test against production pingdom API. Please supply PINGDOM_API_TOKEN + optionally USER/INTEGRATION_ID.
 // This test creates one check, updates it and then deletes the check.
+//
+//nolint:goconst
 func TestAgainstREALPingdomAPI(t *testing.T) {
 	tests := []struct {
 		name        string
