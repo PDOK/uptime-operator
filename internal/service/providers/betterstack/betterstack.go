@@ -15,6 +15,8 @@ import (
 
 const betterStackBaseURL = "https://uptime.betterstack.com"
 
+const annotationConfirmationPeriodEnabled = model.AnnotationBase + "/betterstack-confirmation-period-enabled"
+
 type Settings struct {
 	APIToken string
 	PageSize int
@@ -42,13 +44,17 @@ func New(settings Settings) *BetterStack {
 
 // CreateOrUpdateCheck create the given check with Better Stack, or update an existing check. Needs to be idempotent!
 func (b *BetterStack) CreateOrUpdateCheck(ctx context.Context, check model.UptimeCheck) (err error) {
-	existingCheckID, err := b.findCheck(check)
+	enabled, err := confirmationPeriodEnabled(check.Annotations)
+	if err != nil {
+		return err
+	}
+	existingCheckID, err := b.findCheck(check.ID)
 	if err != nil {
 		return fmt.Errorf("failed to find check %s, error: %w", check.ID, err)
 	}
 	if existingCheckID == p.CheckNotFound { //nolint:nestif // clean enough
 		log.FromContext(ctx).Info("creating check", "check", check)
-		monitorID, err := b.client.createMonitor(check)
+		monitorID, err := b.client.createMonitor(check, enabled)
 		if err != nil {
 			return fmt.Errorf("failed to create monitor for check %s, error: %w", check.ID, err)
 		}
@@ -61,7 +67,7 @@ func (b *BetterStack) CreateOrUpdateCheck(ctx context.Context, check model.Uptim
 		if err != nil {
 			return fmt.Errorf("failed to get monitor for check %s, error: %w", check.ID, err)
 		}
-		if err = b.client.updateMonitor(check, existingMonitor); err != nil {
+		if err = b.client.updateMonitor(check, existingMonitor, enabled); err != nil {
 			return fmt.Errorf("failed to update monitor for check %s (betterstack ID: %d), "+
 				"error: %w", check.ID, existingCheckID, err)
 		}
@@ -73,30 +79,42 @@ func (b *BetterStack) CreateOrUpdateCheck(ctx context.Context, check model.Uptim
 	return err
 }
 
-// DeleteCheck deletes the given check from Better Stack
-func (b *BetterStack) DeleteCheck(ctx context.Context, check model.UptimeCheck) error {
-	log.FromContext(ctx).Info("deleting check", "check", check)
-
-	existingCheckID, err := b.findCheck(check)
+func confirmationPeriodEnabled(annotations map[string]string) (bool, error) {
+	value, ok := annotations[annotationConfirmationPeriodEnabled]
+	if !ok {
+		return true, nil
+	}
+	enabled, err := strconv.ParseBool(value)
 	if err != nil {
-		return fmt.Errorf("failed to find check %s, error: %w", check.ID, err)
+		return false, fmt.Errorf("%s annotation should contain boolean value: %w", annotationConfirmationPeriodEnabled, err)
+	}
+	return enabled, nil
+}
+
+// DeleteCheck deletes the given check from Better Stack
+func (b *BetterStack) DeleteCheck(ctx context.Context, checkID string) error {
+	log.FromContext(ctx).Info("deleting check", "check", checkID)
+
+	existingCheckID, err := b.findCheck(checkID)
+	if err != nil {
+		return fmt.Errorf("failed to find check %s, error: %w", checkID, err)
 	}
 	if existingCheckID == p.CheckNotFound {
-		log.FromContext(ctx).Info(fmt.Sprintf("check with ID '%s' is already deleted", check.ID))
+		log.FromContext(ctx).Info(fmt.Sprintf("check with ID '%s' is already deleted", checkID))
 		return nil
 	}
-	if err = b.client.deleteMetadata(check.ID, existingCheckID); err != nil {
+	if err = b.client.deleteMetadata(checkID, existingCheckID); err != nil {
 		return fmt.Errorf("failed to delete metadata for check %s (betterstack ID: %d), "+
-			"error: %w", check.ID, existingCheckID, err)
+			"error: %w", checkID, existingCheckID, err)
 	}
 	if err = b.client.deleteMonitor(existingCheckID); err != nil {
 		return fmt.Errorf("failed to delete monitor for check %s (betterstack ID: %d), "+
-			"error: %w", check.ID, existingCheckID, err)
+			"error: %w", checkID, existingCheckID, err)
 	}
 	return nil
 }
 
-func (b *BetterStack) findCheck(check model.UptimeCheck) (int64, error) {
+func (b *BetterStack) findCheck(checkID string) (int64, error) {
 	result := p.CheckNotFound
 	metadata, err := b.client.listMetadata()
 	if err != nil {
@@ -104,7 +122,7 @@ func (b *BetterStack) findCheck(check model.UptimeCheck) (int64, error) {
 	}
 	for {
 		for _, md := range metadata.Data {
-			if md.Attributes != nil && md.Attributes.Key == check.ID {
+			if md.Attributes != nil && md.Attributes.Key == checkID {
 				result, err = strconv.ParseInt(md.Attributes.OwnerID, 10, 64)
 				if err != nil {
 					return result, fmt.Errorf("failed to parse monitor ID %s to integer", md.Attributes.OwnerID)
