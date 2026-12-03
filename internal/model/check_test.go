@@ -6,6 +6,7 @@ import (
 	"testing"
 )
 
+//nolint:goconst
 func TestNewUptimeCheckAnnotations(t *testing.T) {
 	annotations := map[string]string{
 		AnnotationID:                  "1234567890",
@@ -26,6 +27,7 @@ func TestNewUptimeCheckAnnotations(t *testing.T) {
 	}
 }
 
+//nolint:goconst
 func TestNewUptimeCheck(t *testing.T) {
 	tests := []struct {
 		name        string

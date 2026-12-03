@@ -66,6 +66,8 @@ type integrationTest struct {
 }
 
 // Test against production Better Stack API. Please supply BETTERSTACK_API_TOKEN.
+//
+//nolint:goconst
 func TestAgainstREALBetterStackAPI_ConfirmationPeriod(t *testing.T) {
 	baseAnnotations := map[string]string{
 		model.AnnotationID:       "5c0e1a7e-3f4b-4d2a-9b8e-c0f14710a0a0",
@@ -110,6 +112,8 @@ func TestAgainstREALBetterStackAPI_ConfirmationPeriod(t *testing.T) {
 
 // Test against production better stack API. Please supply BETTERSTACK_API_TOKEN.
 // This test creates one check, updates it and then deletes the check.
+//
+//nolint:goconst
 func TestAgainstREALBetterStackAPI(t *testing.T) {
 	tests := []integrationTest{
 		{
@@ -169,6 +173,8 @@ func TestAgainstREALBetterStackAPI(t *testing.T) {
 
 // Test against production better stack API. Please supply BETTERSTACK_API_TOKEN.
 // This test creates one check, updates it and then deletes the check.
+//
+//nolint:goconst
 func TestAgainstREALBetterStackAPI_WithPagination(t *testing.T) {
 	tests := []integrationTest{
 		{

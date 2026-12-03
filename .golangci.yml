@@ -31,7 +31,7 @@ linters:
     - goconst
     - gocritic
     - gomoddirectives
-    - gomodguard
+    - gomodguard_v2
     - goprintffuncname
     - gosec
     - govet
@@ -79,8 +79,10 @@ linters:
     funlen:
       lines: 100
     gomoddirectives:
+      replace-local: true
       replace-allow-list:
         - github.com/abbot/go-http-auth
+        - github.com/traefik/traefik/dynamic/ext
     nestif:
       min-complexity: 6
     tagliatelle:

@@ -15,16 +15,17 @@ jobs:
       - name: Clone the code
         uses: actions/checkout@v7
 
+      - name: Tidy
+        uses: katexochen/go-tidy-check@427c8c07d3d83ab8d7290cad04ce71c12eab3674 # v2.0.1
+
       - name: Setup Go
         uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
           cache: false
 
-      - name: tidy
-        uses: katexochen/go-tidy-check@427c8c07d3d83ab8d7290cad04ce71c12eab3674 # v2.0.1
-
       - name: Run linter
         uses: golangci/golangci-lint-action@v9
         with:
-          version: v2.5.0
+          version: v2.15.0
+          install-mode: goinstall
